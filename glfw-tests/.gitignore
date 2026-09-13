@@ -40,4 +40,4 @@ bin/
 .DS_Store
 # demo media
 glfw-tests/demo.mp4
-demo.mp4
+examples/

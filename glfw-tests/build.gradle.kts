@@ -34,3 +34,11 @@ application {
 tasks.run {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
+
+tasks.register<JavaExec>("run2") {
+    group = "application"
+    description = "Runs the high-level API demo (GlfwTextureDemo2)."
+    mainClass = "net.aros.mpv4j.glfw.GlfwTextureDemo2"
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}

@@ -42,7 +42,7 @@ class MpvLayerTest {
     void createFailsWithoutInitialize() {
         Mpv mpv = Mpv.create();
         try {
-            assertEquals(MpvError.UNINITIALIZED, mpv.commandString("set volume 1"));
+            assertEquals(MpvError.UNINITIALIZED, MpvCmds.commandString(mpv, "set volume 1"));
         } finally {
             mpv.close();
         }
@@ -54,21 +54,21 @@ class MpvLayerTest {
         try {
             assertEquals(SUCCESS, mpv.initialize());
 
-            assertEquals(SUCCESS, mpv.setProperty("pause", true));
-            assertEquals(Boolean.TRUE, mpv.getPropertyFlag("pause"));
-            assertEquals(SUCCESS, mpv.setProperty("pause", false));
-            assertEquals(Boolean.FALSE, mpv.getPropertyFlag("pause"));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "pause", true));
+            assertEquals(Boolean.TRUE, MpvProps.getPropertyFlag(mpv, "pause"));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "pause", false));
+            assertEquals(Boolean.FALSE, MpvProps.getPropertyFlag(mpv, "pause"));
 
-            assertEquals(SUCCESS, mpv.setProperty("volume", 42.5));
-            assertEquals(42.5, mpv.getPropertyDouble("volume"));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "volume", 42.5));
+            assertEquals(42.5, MpvProps.getPropertyDouble(mpv, "volume"));
 
-            assertEquals(SUCCESS, mpv.setProperty("volume", 50L));
-            assertEquals(50.0, mpv.getPropertyDouble("volume"));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "volume", 50L));
+            assertEquals(50.0, MpvProps.getPropertyDouble(mpv, "volume"));
 
-            assertEquals(SUCCESS, mpv.setPropertyString("title", "hello"));
-            assertEquals("hello", mpv.getPropertyString("title"));
+            assertEquals(SUCCESS, MpvProps.setPropertyString(mpv, "title", "hello"));
+            assertEquals("hello", MpvProps.getPropertyString(mpv, "title"));
 
-            assertNull(mpv.getPropertyFlag("definitely-not-a-property"));
+            assertNull(MpvProps.getPropertyFlag(mpv, "definitely-not-a-property"));
         } finally {
             mpv.close();
         }
@@ -80,14 +80,14 @@ class MpvLayerTest {
         try {
             assertEquals(SUCCESS, mpv.initialize());
 
-            assertEquals(SUCCESS, mpv.command("set", "volume", "44"));
-            assertEquals(44.0, mpv.getPropertyDouble("volume"));
+            assertEquals(SUCCESS, MpvCmds.command(mpv, "set", "volume", "44"));
+            assertEquals(44.0, MpvProps.getPropertyDouble(mpv, "volume"));
 
-            assertTrue(mpv.commandString("definitely-not-a-command") != SUCCESS);
+            assertTrue(MpvCmds.commandString(mpv, "definitely-not-a-command") != SUCCESS);
 
-            assertEquals(SUCCESS, mpv.commandAsync(7, "set", "volume", "45"));
-            mpv.waitAsyncRequests();
-            assertEquals(45.0, mpv.getPropertyDouble("volume"));
+            assertEquals(SUCCESS, MpvCmds.commandAsync(mpv, 7, "set", "volume", "45"));
+            MpvCmds.waitAsyncRequests(mpv);
+            assertEquals(45.0, MpvProps.getPropertyDouble(mpv, "volume"));
         } finally {
             mpv.close();
         }
@@ -153,7 +153,7 @@ class MpvLayerTest {
             assertNotEquals(mpv.clientId(), child.clientId());
 
             assertEquals(SUCCESS, child.observeProperty(99, "pause", MpvFormat.FLAG));
-            assertEquals(SUCCESS, mpv.setProperty("pause", true));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "pause", true));
 
             MpvEvent parentEvent = null;
             for (int i = 0; i < 20; i++) {
@@ -179,7 +179,7 @@ class MpvLayerTest {
 
             child.close();
 
-            assertEquals(SUCCESS, mpv.setProperty("volume", 33.0));
+            assertEquals(SUCCESS, MpvProps.setProperty(mpv, "volume", 33.0));
         } finally {
             mpv.close();
         }
@@ -193,12 +193,12 @@ class MpvLayerTest {
 
             Mpv weak = mpv.createWeakClient("mpv4j_weak");
             assertEquals("mpv4j_weak", weak.clientName());
-            assertEquals(SUCCESS, weak.setProperty("volume", 60.0));
-            assertEquals(60.0, mpv.getPropertyDouble("volume"));
+            assertEquals(SUCCESS, MpvProps.setProperty(weak, "volume", 60.0));
+            assertEquals(60.0, MpvProps.getPropertyDouble(mpv, "volume"));
 
             weak.close();
 
-            assertEquals(60.0, mpv.getPropertyDouble("volume"), "core must stay alive after weak client is closed");
+            assertEquals(60.0, MpvProps.getPropertyDouble(mpv, "volume"), "core must stay alive after weak client is closed");
         } finally {
             mpv.close();
         }
