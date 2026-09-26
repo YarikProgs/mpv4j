@@ -769,12 +769,13 @@ public final class LibMpv {
     }
 
     private static Path locateNativeLib() {
-        URL url = Objects.requireNonNull(Mpv4j.class.getResource("/native/libmpv.so.2.5.0"), "libmpv resource not found");
+        String path = Platform.detect().libPath();
+        URL url = Objects.requireNonNull(Mpv4j.class.getResource("/native/" + path), "libmpv resource not found");
         try {
             if ("file".equals(url.getProtocol()) && Files.exists(Paths.get(url.getPath()))) {
                 return Paths.get(url.getPath());
             }
-            Path tmp = Files.createTempFile("mpv4j-", "-libmpv.so.2.5.0");
+            Path tmp = Files.createTempFile("mpv4j-", path.replace('/', '_'));
             tmp.toFile().deleteOnExit();
             try (InputStream in = url.openStream()) {
                 Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
@@ -782,6 +783,41 @@ public final class LibMpv {
             return tmp;
         } catch (IOException e) {
             throw new RuntimeException("failed to extract libmpv", e);
+        }
+    }
+
+    private enum Platform {
+        LINUX_X86_64("linux-x86_64/libmpv.so.2.5.0"),
+        WINDOWS_X86_64("windows_x86_64/libmpv-2.dll");
+
+        private final String libPath;
+
+        Platform(String libPath) {
+            this.libPath = libPath;
+        }
+
+        public String libPath() {
+            return libPath;
+        }
+
+        public static Platform detect() {
+            String os = System.getProperty("os.name").toLowerCase();
+            String arch = System.getProperty("os.arch").toLowerCase();
+
+            boolean x64 = arch.equals("amd64") || arch.equals("x86_64");
+            boolean arm64 = arch.equals("aarch64") || arch.equals("arm64");
+
+            if (os.contains("linux") && x64) {
+                return LINUX_X86_64;
+            }
+
+            if (os.contains("windows") && x64) {
+                return WINDOWS_X86_64;
+            }
+
+            throw new UnsupportedOperationException(
+                    "Unsupported platform: os=" + os + ", arch=" + arch
+            );
         }
     }
 

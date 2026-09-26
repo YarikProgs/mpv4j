@@ -42,3 +42,15 @@ tasks.test {
         showStandardStreams = true
     }
 }
+
+publishing {
+    publications {
+        create<MavenPublication>(base.archivesName.get()) {
+            from(components["java"])
+        }
+    }
+
+    repositories {
+
+    }
+}

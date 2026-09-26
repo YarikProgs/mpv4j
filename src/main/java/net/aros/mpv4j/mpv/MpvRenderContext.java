@@ -88,6 +88,17 @@ public final class MpvRenderContext implements AutoCloseable {
     }
 
     public static MpvRenderContext createOpenGL(Mpv mpv, OpenGlProcAddressResolver resolver) {
+        return createOpenGL(mpv, resolver, false);
+    }
+
+    /**
+     * Creates an OpenGL render context, optionally enabling libmpv's advanced
+     * render control. Advanced control is required for direct rendering and
+     * requires the caller to install an update callback and call updateFlags()
+     * after that callback.
+     */
+    public static MpvRenderContext createOpenGL(Mpv mpv, OpenGlProcAddressResolver resolver,
+                                                boolean advancedControl) {
         MemorySegment res = Arena.global().allocate(ValueLayout.ADDRESS);
         MpvRenderContext context = new MpvRenderContext(mpv, MemorySegment.NULL);
         context.resolver = resolver;
@@ -98,11 +109,16 @@ public final class MpvRenderContext implements AutoCloseable {
                     Arena.global()));
             initParams.set(ValueLayout.ADDRESS, 8, MemorySegment.NULL);
 
-            MemorySegment params = arena.allocate(LibMpv.MPV_RENDER_PARAM_LAYOUT, 2L);
+            MemorySegment params = arena.allocate(LibMpv.MPV_RENDER_PARAM_LAYOUT, advancedControl ? 3L : 2L);
             params.set(ValueLayout.JAVA_INT, 0, LibMpv.MPV_RENDER_PARAM_API_TYPE);
             params.set(ValueLayout.ADDRESS, 8, arena.allocateFrom("opengl"));
             params.set(ValueLayout.JAVA_INT, 16, LibMpv.MPV_RENDER_PARAM_OPENGL_INIT_PARAMS);
             params.set(ValueLayout.ADDRESS, 24, initParams);
+            if (advancedControl) {
+                MemorySegment advanced = arena.allocateFrom(ValueLayout.JAVA_INT, 1);
+                params.set(ValueLayout.JAVA_INT, 32, LibMpv.MPV_RENDER_PARAM_ADVANCED_CONTROL);
+                params.set(ValueLayout.ADDRESS, 40, advanced);
+            }
 
             int err = LibMpv.mpv_render_context_create(res, mpv.raw(), params);
             if (err != LibMpv.MPV_ERROR_SUCCESS) {

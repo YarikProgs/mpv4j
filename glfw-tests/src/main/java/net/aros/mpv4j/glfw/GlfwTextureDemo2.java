@@ -54,8 +54,8 @@ public final class GlfwTextureDemo2 {
         }
 
         @Override
-        public void renderMpvFrame(int texture, int width, int height) {
-            MpvError renderError = renderContext.renderToFbo(texture, width, height, org.lwjgl.opengl.GL33.GL_RGBA8);
+        public void renderMpvFrame(int fbo, int width, int height) {
+            MpvError renderError = renderContext.renderToFbo(fbo, width, height, org.lwjgl.opengl.GL33.GL_RGBA8);
             if (renderError != MpvError.SUCCESS) {
                 throw new IllegalStateException("renderToFbo(): " + renderError);
             }

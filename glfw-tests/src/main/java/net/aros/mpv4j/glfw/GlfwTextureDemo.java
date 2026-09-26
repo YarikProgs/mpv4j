@@ -85,8 +85,8 @@ public final class GlfwTextureDemo {
         }
 
         @Override
-        public void renderMpvFrame(int texture, int width, int height) {
-            fboStruct.set(ValueLayout.JAVA_INT, 0, texture);
+        public void renderMpvFrame(int fbo, int width, int height) {
+            fboStruct.set(ValueLayout.JAVA_INT, 0, fbo);
             fboStruct.set(ValueLayout.JAVA_INT, 4, width);
             fboStruct.set(ValueLayout.JAVA_INT, 8, height);
             fboStruct.set(ValueLayout.JAVA_INT, 12, org.lwjgl.opengl.GL33.GL_RGBA8);

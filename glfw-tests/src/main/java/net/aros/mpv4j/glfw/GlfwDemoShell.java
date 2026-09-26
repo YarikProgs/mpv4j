@@ -18,7 +18,7 @@ public final class GlfwDemoShell {
     public interface Demo extends AutoCloseable {
         void onSceneReady();
 
-        void renderMpvFrame(int texture, int width, int height);
+        void renderMpvFrame(int fbo, int width, int height);
 
         default void onVerifyFrame() {
         }
@@ -80,7 +80,7 @@ public final class GlfwDemoShell {
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             throw new IllegalStateException("fbo incomplete");
         }
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
 
         glfwSetKeyCallback(window, (win, key, scancode, action, mods) -> {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(win, true);
@@ -104,11 +104,9 @@ public final class GlfwDemoShell {
                 glClearColor(0.1f, 0.1f, 0.1f, 1f);
                 glClear(GL_COLOR_BUFFER_BIT);
 
-                glBindFramebuffer(GL_FRAMEBUFFER, fbo);
                 glViewport(0, 0, width, height);
-                demo.renderMpvFrame(texture, width, height);
+                demo.renderMpvFrame(fbo, width, height);
 
-                glBindFramebuffer(GL_FRAMEBUFFER, 0);
                 glViewport(0, 0, width, height);
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, texture);
