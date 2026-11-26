@@ -788,7 +788,7 @@ public final class LibMpv {
 
     private enum Platform {
         LINUX_X86_64("linux-x86_64/libmpv.so.2.5.0"),
-        WINDOWS_X86_64("windows_x86_64/libmpv-2.dll");
+        WINDOWS_X86_64("windows-x86_64/libmpv-2.dll");
 
         private final String libPath;
 
