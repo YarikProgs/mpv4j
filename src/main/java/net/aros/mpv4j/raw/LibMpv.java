@@ -1,23 +1,13 @@
 package net.aros.mpv4j.raw;
 
-import net.aros.mpv4j.Mpv4j;
-
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.Objects;
 
 @SuppressWarnings("CodeBlock2Expr")
 public final class LibMpv {
     private static final Linker LINKER = Linker.nativeLinker();
     private static final Arena ARENA = Arena.global();
-    private static final SymbolLookup LOOKUP = SymbolLookup.libraryLookup(locateNativeLib(), ARENA);
+    private static final SymbolLookup LOOKUP = NativeLibraryLoader.load(ARENA);
     private static final SymbolLookup LIBC = LINKER.defaultLookup();
 
 
@@ -766,59 +756,6 @@ public final class LibMpv {
         safeRun(() -> {
             MPV_RENDER_CONTEXT_FREE.invokeExact((MemorySegment) ctx);
         });
-    }
-
-    private static Path locateNativeLib() {
-        String path = Platform.detect().libPath();
-        URL url = Objects.requireNonNull(Mpv4j.class.getResource("/native/" + path), "libmpv resource not found");
-        try {
-            if ("file".equals(url.getProtocol()) && Files.exists(Paths.get(url.getPath()))) {
-                return Paths.get(url.getPath());
-            }
-            Path tmp = Files.createTempFile("mpv4j-", path.replace('/', '_'));
-            tmp.toFile().deleteOnExit();
-            try (InputStream in = url.openStream()) {
-                Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-            }
-            return tmp;
-        } catch (IOException e) {
-            throw new RuntimeException("failed to extract libmpv", e);
-        }
-    }
-
-    private enum Platform {
-        LINUX_X86_64("linux-x86_64/libmpv.so.2.5.0"),
-        WINDOWS_X86_64("windows-x86_64/libmpv-2.dll");
-
-        private final String libPath;
-
-        Platform(String libPath) {
-            this.libPath = libPath;
-        }
-
-        public String libPath() {
-            return libPath;
-        }
-
-        public static Platform detect() {
-            String os = System.getProperty("os.name").toLowerCase();
-            String arch = System.getProperty("os.arch").toLowerCase();
-
-            boolean x64 = arch.equals("amd64") || arch.equals("x86_64");
-            boolean arm64 = arch.equals("aarch64") || arch.equals("arm64");
-
-            if (os.contains("linux") && x64) {
-                return LINUX_X86_64;
-            }
-
-            if (os.contains("windows") && x64) {
-                return WINDOWS_X86_64;
-            }
-
-            throw new UnsupportedOperationException(
-                    "Unsupported platform: os=" + os + ", arch=" + arch
-            );
-        }
     }
 
     private static MemorySegment allocateArgs(Arena arena, String[] args) {

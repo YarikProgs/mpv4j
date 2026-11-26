@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "net.aros"
-version = "1.0.0"
+version = "1.0.1-beta"
 
 base {
     archivesName = "mpv4j"
